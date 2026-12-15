@@ -1,0 +1,386 @@
+{
+  "artist": {
+    "name": "",
+    "contact": "",
+    "date": "2026-07-20",
+    "version": "1",
+    "description": ""
+  },
+  "lineup": [
+    {
+      "id": "musician_1784532572609_51",
+      "name": "",
+      "instruments": [
+        {
+          "id": "inst_1784532572609_52",
+          "role": "saxofon",
+          "instrument": "standard",
+          "config": {}
+        }
+      ]
+    },
+    {
+      "id": "musician_1784532572609_53",
+      "name": "",
+      "instruments": [
+        {
+          "id": "inst_1784532572609_54",
+          "role": "teclado",
+          "instrument": "piano-electrico",
+          "config": {
+            "keys": 88,
+            "outputs": "stereo",
+            "stand": "table"
+          }
+        }
+      ]
+    },
+    {
+      "id": "musician_1784532572609_55",
+      "name": "",
+      "instruments": [
+        {
+          "id": "inst_1784532572609_56",
+          "role": "bajo",
+          "instrument": "acustico",
+          "config": {
+            "strings": 4,
+            "pickup": "pasivo",
+            "source": "di_only"
+          }
+        }
+      ]
+    },
+    {
+      "id": "musician_1784532572609_57",
+      "name": "",
+      "instruments": [
+        {
+          "id": "inst_1784532572609_58",
+          "role": "bateria",
+          "instrument": "standard",
+          "config": {
+            "shells": 4,
+            "mikingLevel": "minimo",
+            "hihat": true,
+            "crash": true,
+            "ride": false
+          }
+        }
+      ]
+    }
+  ],
+  "stagePlot": {
+    "preset": "club",
+    "width": 800,
+    "height": 500,
+    "items": [
+      {
+        "id": "stage_item_1784532572610_91",
+        "type": "bass-electric",
+        "x": 280,
+        "y": 250,
+        "rotation": 0,
+        "label": "BASS",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_item_1784532572610_92",
+        "type": "drum-kit-full",
+        "x": 520,
+        "y": 150,
+        "rotation": 0,
+        "label": "DRUMS",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_item_1784532572610_89",
+        "type": "mic-dynamic-instrument",
+        "x": 240,
+        "y": 300,
+        "rotation": 0,
+        "label": "SAX",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_item_1784532572610_90",
+        "type": "synth",
+        "x": 680,
+        "y": 250,
+        "rotation": 0,
+        "label": "KEYS",
+        "scaleX": 1,
+        "scaleY": 1
+      }
+    ]
+  },
+  "inputList": [
+    {
+      "id": "input_1784532572609_59",
+      "channel": 1,
+      "source": "Saxophone",
+      "mic": "Sennheiser e906",
+      "provider": "venue",
+      "position": "Frente campana",
+      "notes": "Jazz/Stage mic",
+      "musicianId": "musician_1784532572609_51",
+      "instrumentId": "inst_1784532572609_52"
+    },
+    {
+      "id": "input_1784532572609_60",
+      "channel": 2,
+      "source": "Keys L",
+      "mic": "DI Box",
+      "provider": "banda",
+      "position": "Direct",
+      "notes": "",
+      "musicianId": "musician_1784532572609_53",
+      "instrumentId": "inst_1784532572609_54"
+    },
+    {
+      "id": "input_1784532572609_61",
+      "channel": 3,
+      "source": "Keys R",
+      "mic": "DI Box",
+      "provider": "banda",
+      "position": "Direct",
+      "notes": "",
+      "musicianId": "musician_1784532572609_53",
+      "instrumentId": "inst_1784532572609_54"
+    },
+    {
+      "id": "input_1784532572609_62",
+      "channel": 4,
+      "source": "Bass DI",
+      "mic": "Countryman Type 85",
+      "provider": "banda",
+      "position": "Post amp",
+      "notes": "DI activo",
+      "musicianId": "musician_1784532572609_55",
+      "instrumentId": "inst_1784532572609_56"
+    },
+    {
+      "id": "input_1784532572609_63",
+      "channel": 5,
+      "source": "Kick",
+      "mic": "AKG D112",
+      "provider": "venue",
+      "position": "Dentro",
+      "notes": "",
+      "musicianId": "musician_1784532572609_57",
+      "instrumentId": "inst_1784532572609_58"
+    },
+    {
+      "id": "input_1784532572609_64",
+      "channel": 6,
+      "source": "Snare Top",
+      "mic": "SM57",
+      "provider": "venue",
+      "position": "Arriba 2\"",
+      "notes": "",
+      "musicianId": "musician_1784532572609_57",
+      "instrumentId": "inst_1784532572609_58"
+    },
+    {
+      "id": "input_1784532572609_65",
+      "channel": 7,
+      "source": "Floor Tom",
+      "mic": "e604",
+      "provider": "venue",
+      "position": "Borde",
+      "notes": "Clip-on",
+      "musicianId": "musician_1784532572609_57",
+      "instrumentId": "inst_1784532572609_58"
+    },
+    {
+      "id": "input_1784532572609_66",
+      "channel": 8,
+      "source": "Hi-Hat",
+      "mic": "AKG C451",
+      "provider": "venue",
+      "position": "Arriba 4\"",
+      "notes": "",
+      "musicianId": "musician_1784532572609_57",
+      "instrumentId": "inst_1784532572609_58"
+    },
+    {
+      "id": "input_1784532572609_67",
+      "channel": 9,
+      "source": "OH L",
+      "mic": "AKG C414",
+      "provider": "venue",
+      "position": "Spaced pair",
+      "notes": "",
+      "musicianId": "musician_1784532572609_57",
+      "instrumentId": "inst_1784532572609_58"
+    },
+    {
+      "id": "input_1784532572609_68",
+      "channel": 10,
+      "source": "OH R",
+      "mic": "AKG C414",
+      "provider": "venue",
+      "position": "Spaced pair",
+      "notes": "",
+      "musicianId": "musician_1784532572609_57",
+      "instrumentId": "inst_1784532572609_58"
+    }
+  ],
+  "monitors": [
+    {
+      "id": "monitor_1784532572609_69",
+      "name": "saxofon 1",
+      "type": "wedge",
+      "channels": [],
+      "musicianId": "musician_1784532572609_51",
+      "instrumentId": "inst_1784532572609_52"
+    },
+    {
+      "id": "monitor_1784532572609_70",
+      "name": "teclado 2",
+      "type": "wedge",
+      "channels": [],
+      "musicianId": "musician_1784532572609_53",
+      "instrumentId": "inst_1784532572609_54"
+    },
+    {
+      "id": "monitor_1784532572610_71",
+      "name": "bajo 3",
+      "type": "wedge",
+      "channels": [],
+      "musicianId": "musician_1784532572609_55",
+      "instrumentId": "inst_1784532572609_56"
+    },
+    {
+      "id": "monitor_1784532572610_72",
+      "name": "bateria 4",
+      "type": "wedge",
+      "channels": [],
+      "musicianId": "musician_1784532572609_57",
+      "instrumentId": "inst_1784532572609_58"
+    }
+  ],
+  "backline": {
+    "bandItems": [
+      {
+        "id": "backline_1784532572610_73",
+        "text": "Teclado/Sintetizador",
+        "category": "instrumentos",
+        "musicianId": "musician_1784532572609_53",
+        "instrumentId": "inst_1784532572609_54"
+      },
+      {
+        "id": "backline_1784532572610_74",
+        "text": "X-stand",
+        "category": "mics",
+        "musicianId": "musician_1784532572609_53",
+        "instrumentId": "inst_1784532572609_54"
+      },
+      {
+        "id": "backline_1784532572610_75",
+        "text": "Cable MIDI",
+        "category": "amps",
+        "musicianId": "musician_1784532572609_53",
+        "instrumentId": "inst_1784532572609_54"
+      },
+      {
+        "id": "backline_1784532572610_76",
+        "text": "Cables de audio",
+        "category": "amps",
+        "musicianId": "musician_1784532572609_53",
+        "instrumentId": "inst_1784532572609_54"
+      },
+      {
+        "id": "backline_1784532572610_79",
+        "text": "Bass combo OR Head+Cab",
+        "category": "amps",
+        "musicianId": "musician_1784532572609_55",
+        "instrumentId": "inst_1784532572609_56"
+      },
+      {
+        "id": "backline_1784532572610_80",
+        "text": "Bass cable 5m",
+        "category": "amps",
+        "musicianId": "musician_1784532572609_55",
+        "instrumentId": "inst_1784532572609_56"
+      },
+      {
+        "id": "backline_1784532572610_83",
+        "text": "Drum kit completo",
+        "category": "drums",
+        "musicianId": "musician_1784532572609_57",
+        "instrumentId": "inst_1784532572609_58"
+      },
+      {
+        "id": "backline_1784532572610_84",
+        "text": "Drum throne",
+        "category": "drums",
+        "musicianId": "musician_1784532572609_57",
+        "instrumentId": "inst_1784532572609_58"
+      },
+      {
+        "id": "backline_1784532572610_85",
+        "text": "Kick pedal",
+        "category": "drums",
+        "musicianId": "musician_1784532572609_57",
+        "instrumentId": "inst_1784532572609_58"
+      },
+      {
+        "id": "backline_1784532572610_86",
+        "text": "Hi-hat stand",
+        "category": "drums",
+        "musicianId": "musician_1784532572609_57",
+        "instrumentId": "inst_1784532572609_58"
+      }
+    ],
+    "venueItems": [
+      {
+        "id": "backline_1784532572610_77",
+        "text": "Mesa o riser para teclado",
+        "category": "instrumentos",
+        "musicianId": "musician_1784532572609_53",
+        "instrumentId": "inst_1784532572609_54"
+      },
+      {
+        "id": "backline_1784532572610_78",
+        "text": "2× DI box si no trae",
+        "category": "instrumentos",
+        "musicianId": "musician_1784532572609_53",
+        "instrumentId": "inst_1784532572609_54"
+      },
+      {
+        "id": "backline_1784532572610_81",
+        "text": "Monitor wedge",
+        "category": "instrumentos",
+        "musicianId": "musician_1784532572609_55",
+        "instrumentId": "inst_1784532572609_56"
+      },
+      {
+        "id": "backline_1784532572610_82",
+        "text": "DI box (si no trae)",
+        "category": "instrumentos",
+        "musicianId": "musician_1784532572609_55",
+        "instrumentId": "inst_1784532572609_56"
+      },
+      {
+        "id": "backline_1784532572610_87",
+        "text": "Monitor wedge (drum fill)",
+        "category": "drums",
+        "musicianId": "musician_1784532572609_57",
+        "instrumentId": "inst_1784532572609_58"
+      },
+      {
+        "id": "backline_1784532572610_88",
+        "text": "Tamaños de parches de repuesto",
+        "category": "instrumentos",
+        "musicianId": "musician_1784532572609_57",
+        "instrumentId": "inst_1784532572609_58"
+      }
+    ]
+  },
+  "createdAt": "2026-07-20T07:29:32.608Z",
+  "updatedAt": "2026-07-20T08:57:50.694Z"
+}

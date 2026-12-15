@@ -1,0 +1,540 @@
+{
+  "artist": {
+    "name": "Estilo Bar",
+    "contact": "estilobarvol1@gmail.com",
+    "date": "2026-07-20",
+    "version": "1",
+    "description": "rider de fantasia"
+  },
+  "lineup": [
+    {
+      "id": "musician_1784537990351_1",
+      "name": "Maxi",
+      "instruments": [
+        {
+          "id": "inst_1784537990351_2",
+          "role": "voz",
+          "instrument": "solo",
+          "config": {
+            "mic": "sm58",
+            "backingVocals": 0
+          }
+        },
+        {
+          "id": "inst_1784537997032_47",
+          "role": "guitarra",
+          "instrument": "standard",
+          "config": {}
+        }
+      ]
+    },
+    {
+      "id": "musician_1784537990351_3",
+      "name": "Eduardo",
+      "instruments": [
+        {
+          "id": "inst_1784537990351_4",
+          "role": "guitarra",
+          "instrument": "electrica",
+          "config": {
+            "strings": 6,
+            "pickup": "pasivo",
+            "amps": 1,
+            "effects": [
+              "pedalboard"
+            ]
+          }
+        },
+        {
+          "id": "inst_1784538012621_48",
+          "role": "voz",
+          "instrument": "solo",
+          "config": {}
+        }
+      ]
+    },
+    {
+      "id": "musician_1784537990351_5",
+      "name": "Claudio",
+      "instruments": [
+        {
+          "id": "inst_1784537990351_6",
+          "role": "bajo",
+          "instrument": "electrico",
+          "config": {
+            "strings": 5,
+            "pickup": "pasivo",
+            "source": "amp_di"
+          }
+        }
+      ]
+    },
+    {
+      "id": "musician_1784537990351_7",
+      "name": "Daniel",
+      "instruments": [
+        {
+          "id": "inst_1784537990351_8",
+          "role": "bateria",
+          "instrument": "standard",
+          "config": {
+            "shells": 5,
+            "mikingLevel": "estandar",
+            "hihat": true,
+            "crash": true,
+            "ride": true
+          }
+        },
+        {
+          "id": "inst_1784538033664_49",
+          "role": "voz",
+          "instrument": "solo",
+          "config": {}
+        }
+      ]
+    }
+  ],
+  "stagePlot": {
+    "preset": "club",
+    "width": 800,
+    "height": 500,
+    "items": [
+      {
+        "id": "stage_item_1784537990358_43",
+        "type": "mic-dynamic-vocal",
+        "x": 331,
+        "y": 322,
+        "rotation": 0,
+        "label": "VOC",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_item_1784537990358_44",
+        "type": "amp-combo",
+        "x": 546,
+        "y": 166,
+        "rotation": 0,
+        "label": "GTR",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_item_1784537990358_45",
+        "type": "bass-electric",
+        "x": 163,
+        "y": 190,
+        "rotation": 0,
+        "label": "BASS",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_item_1784537990358_46",
+        "type": "drum-kit-full",
+        "x": 309,
+        "y": 127,
+        "rotation": 0,
+        "label": "DRUMS",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_1784538060879_51",
+        "type": "bass-acoustic",
+        "x": 94,
+        "y": 241,
+        "rotation": 0,
+        "label": "",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_1784538072580_52",
+        "type": "bass-amp",
+        "x": 371,
+        "y": 221,
+        "rotation": 0,
+        "label": "",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_1784538072750_53",
+        "type": "bass-amp",
+        "x": 81,
+        "y": 162,
+        "rotation": 0,
+        "label": "",
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      {
+        "id": "stage_1784538082244_55",
+        "type": "stratocaster",
+        "x": 532,
+        "y": 262,
+        "rotation": 0,
+        "label": "",
+        "scaleX": 1,
+        "scaleY": 1
+      }
+    ]
+  },
+  "inputList": [
+    {
+      "id": "input_1784537990352_9",
+      "channel": 1,
+      "source": "Lead Vocal",
+      "mic": "Shure SM58",
+      "provider": "venue",
+      "position": "Centro frente",
+      "notes": "",
+      "musicianId": "musician_1784537990351_1",
+      "instrumentId": "inst_1784537990351_2"
+    },
+    {
+      "id": "input_1784537990353_10",
+      "channel": 2,
+      "source": "Gtr Amp",
+      "mic": "Shure SM57",
+      "provider": "banda",
+      "position": "Centro del parlante",
+      "notes": "",
+      "musicianId": "musician_1784537990351_3",
+      "instrumentId": "inst_1784537990351_4"
+    },
+    {
+      "id": "input_1784537990353_11",
+      "channel": 3,
+      "source": "Gtr DI",
+      "mic": "DI Box",
+      "provider": "banda",
+      "position": "Post amp",
+      "notes": "Directo",
+      "musicianId": "musician_1784537990351_3",
+      "instrumentId": "inst_1784537990351_4"
+    },
+    {
+      "id": "input_1784537990353_12",
+      "channel": 4,
+      "source": "Bass Amp",
+      "mic": "AKG D112",
+      "provider": "banda",
+      "position": "Dentro",
+      "notes": "",
+      "musicianId": "musician_1784537990351_5",
+      "instrumentId": "inst_1784537990351_6"
+    },
+    {
+      "id": "input_1784537990353_13",
+      "channel": 5,
+      "source": "Bass DI",
+      "mic": "Countryman Type 85",
+      "provider": "banda",
+      "position": "Post amp",
+      "notes": "DI activo",
+      "musicianId": "musician_1784537990351_5",
+      "instrumentId": "inst_1784537990351_6"
+    },
+    {
+      "id": "input_1784537990353_14",
+      "channel": 6,
+      "source": "Kick",
+      "mic": "AKG D112",
+      "provider": "venue",
+      "position": "Dentro",
+      "notes": "",
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    },
+    {
+      "id": "input_1784537990353_15",
+      "channel": 7,
+      "source": "Snare Top",
+      "mic": "SM57",
+      "provider": "venue",
+      "position": "Arriba 2\"",
+      "notes": "",
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    },
+    {
+      "id": "input_1784537990353_16",
+      "channel": 8,
+      "source": "Tom 1",
+      "mic": "e604",
+      "provider": "venue",
+      "position": "Borde",
+      "notes": "Clip-on",
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    },
+    {
+      "id": "input_1784537990353_17",
+      "channel": 9,
+      "source": "Tom 2",
+      "mic": "e604",
+      "provider": "venue",
+      "position": "Borde",
+      "notes": "Clip-on",
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    },
+    {
+      "id": "input_1784537990353_18",
+      "channel": 10,
+      "source": "Floor Tom",
+      "mic": "e604",
+      "provider": "venue",
+      "position": "Borde",
+      "notes": "Clip-on",
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    },
+    {
+      "id": "input_1784537990353_19",
+      "channel": 11,
+      "source": "Hi-Hat",
+      "mic": "AKG C451",
+      "provider": "venue",
+      "position": "Arriba 4\"",
+      "notes": "",
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    },
+    {
+      "id": "input_1784537990354_20",
+      "channel": 12,
+      "source": "OH L",
+      "mic": "AKG C414",
+      "provider": "venue",
+      "position": "Spaced pair",
+      "notes": "",
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    },
+    {
+      "id": "input_1784537990354_21",
+      "channel": 13,
+      "source": "OH R",
+      "mic": "AKG C414",
+      "provider": "venue",
+      "position": "Spaced pair",
+      "notes": "",
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    }
+  ],
+  "monitors": [
+    {
+      "id": "monitor_1784537990354_22",
+      "name": "voz 1",
+      "type": "wedge",
+      "channels": [
+        "input_1784537990352_9",
+        "input_1784537990353_11",
+        "input_1784537990353_13",
+        "input_1784537990353_14",
+        "input_1784537990353_15",
+        "input_1784537990353_16",
+        "input_1784537990353_17",
+        "input_1784537990353_18",
+        "input_1784537990353_19",
+        "input_1784537990354_20",
+        "input_1784537990354_21"
+      ],
+      "musicianId": "musician_1784537990351_1",
+      "instrumentId": "inst_1784537990351_2"
+    },
+    {
+      "id": "monitor_1784537990355_23",
+      "name": "guitarra 2",
+      "type": "wedge",
+      "channels": [
+        "input_1784537990352_9",
+        "input_1784537990353_11",
+        "input_1784537990353_13",
+        "input_1784537990353_14",
+        "input_1784537990353_15",
+        "input_1784537990353_16",
+        "input_1784537990353_17",
+        "input_1784537990353_18",
+        "input_1784537990353_19",
+        "input_1784537990354_20",
+        "input_1784537990354_21",
+        "input_1784537990353_10"
+      ],
+      "musicianId": "musician_1784537990351_3",
+      "instrumentId": "inst_1784537990351_4"
+    },
+    {
+      "id": "monitor_1784537990355_24",
+      "name": "bajo 3",
+      "type": "wedge",
+      "channels": [
+        "input_1784537990352_9",
+        "input_1784537990353_11",
+        "input_1784537990353_12",
+        "input_1784537990353_13",
+        "input_1784537990353_14",
+        "input_1784537990353_15",
+        "input_1784537990353_16",
+        "input_1784537990353_17",
+        "input_1784537990353_18",
+        "input_1784537990353_19",
+        "input_1784537990354_20",
+        "input_1784537990354_21"
+      ],
+      "musicianId": "musician_1784537990351_5",
+      "instrumentId": "inst_1784537990351_6"
+    },
+    {
+      "id": "monitor_1784537990355_25",
+      "name": "bateria 4",
+      "type": "wedge",
+      "channels": [
+        "input_1784537990352_9",
+        "input_1784537990353_11",
+        "input_1784537990353_13",
+        "input_1784537990353_14",
+        "input_1784537990353_15",
+        "input_1784537990353_16",
+        "input_1784537990353_17",
+        "input_1784537990353_18",
+        "input_1784537990353_19",
+        "input_1784537990354_20",
+        "input_1784537990354_21"
+      ],
+      "musicianId": "musician_1784537990351_7",
+      "instrumentId": "inst_1784537990351_8"
+    }
+  ],
+  "backline": {
+    "bandItems": [
+      {
+        "id": "backline_1784537990356_30",
+        "text": "Pedalboard",
+        "category": "instrumentos",
+        "musicianId": "musician_1784537990351_3",
+        "instrumentId": "inst_1784537990351_4"
+      }
+    ],
+    "venueItems": [
+      {
+        "id": "backline_1784537990356_27",
+        "text": "Monitor wedge",
+        "category": "instrumentos",
+        "musicianId": "musician_1784537990351_1",
+        "instrumentId": "inst_1784537990351_2"
+      },
+      {
+        "id": "backline_1784537990356_28",
+        "text": "Mic cable 10m",
+        "category": "amps",
+        "musicianId": "musician_1784537990351_1",
+        "instrumentId": "inst_1784537990351_2"
+      },
+      {
+        "id": "backline_1784537990356_32",
+        "text": "Monitor wedge",
+        "category": "instrumentos",
+        "musicianId": "musician_1784537990351_3",
+        "instrumentId": "inst_1784537990351_4"
+      },
+      {
+        "id": "backline_1784537990356_35",
+        "text": "Monitor wedge",
+        "category": "instrumentos",
+        "musicianId": "musician_1784537990351_5",
+        "instrumentId": "inst_1784537990351_6"
+      },
+      {
+        "id": "backline_1784537990356_36",
+        "text": "DI box (si no trae)",
+        "category": "instrumentos",
+        "musicianId": "musician_1784537990351_5",
+        "instrumentId": "inst_1784537990351_6"
+      },
+      {
+        "id": "backline_1784537990356_41",
+        "text": "Monitor wedge (drum fill)",
+        "category": "drums",
+        "musicianId": "musician_1784537990351_7",
+        "instrumentId": "inst_1784537990351_8"
+      },
+      {
+        "id": "backline_1784537990356_42",
+        "text": "Tamaños de parches de repuesto",
+        "category": "instrumentos",
+        "musicianId": "musician_1784537990351_7",
+        "instrumentId": "inst_1784537990351_8"
+      },
+      {
+        "id": "backline_1784538187380_56",
+        "text": "Mic stand boom",
+        "category": "mics",
+        "musicianId": "musician_1784537990351_1",
+        "instrumentId": "inst_1784537990351_2"
+      },
+      {
+        "id": "backline_1784538192918_57",
+        "text": "Guitar cable 5m ×2",
+        "category": "amps",
+        "musicianId": "musician_1784537990351_3",
+        "instrumentId": "inst_1784537990351_4"
+      },
+      {
+        "id": "backline_1784538196181_58",
+        "text": "Guitar combo amp",
+        "category": "amps",
+        "musicianId": "musician_1784537990351_3",
+        "instrumentId": "inst_1784537990351_4"
+      },
+      {
+        "id": "backline_1784538199425_59",
+        "text": "Bass combo OR Head+Cab",
+        "category": "amps",
+        "musicianId": "musician_1784537990351_5",
+        "instrumentId": "inst_1784537990351_6"
+      },
+      {
+        "id": "backline_1784538201342_60",
+        "text": "Bass cable 5m",
+        "category": "amps",
+        "musicianId": "musician_1784537990351_5",
+        "instrumentId": "inst_1784537990351_6"
+      },
+      {
+        "id": "backline_1784538203300_61",
+        "text": "Drum kit completo",
+        "category": "drums",
+        "musicianId": "musician_1784537990351_7",
+        "instrumentId": "inst_1784537990351_8"
+      },
+      {
+        "id": "backline_1784538204273_62",
+        "text": "Drum throne",
+        "category": "drums",
+        "musicianId": "musician_1784537990351_7",
+        "instrumentId": "inst_1784537990351_8"
+      },
+      {
+        "id": "backline_1784538205294_63",
+        "text": "Kick pedal",
+        "category": "drums",
+        "musicianId": "musician_1784537990351_7",
+        "instrumentId": "inst_1784537990351_8"
+      },
+      {
+        "id": "backline_1784538205932_64",
+        "text": "Hi-hat stand",
+        "category": "drums",
+        "musicianId": "musician_1784537990351_7",
+        "instrumentId": "inst_1784537990351_8"
+      }
+    ]
+  },
+  "createdAt": "2026-07-20T08:59:50.350Z",
+  "updatedAt": "2026-07-20T09:05:44.170Z"
+}
