@@ -140,11 +140,23 @@ function normalizeMusician(m: unknown): Musician {
   const o = (m && typeof m === "object") ? (m as Record<string, unknown>) : {};
   const instruments = Array.isArray(o.instruments) ? o.instruments.map((ins) => {
     const io = (ins && typeof ins === "object") ? (ins as Record<string, unknown>) : {};
-    const config = (io.config && typeof io.config === "object") ? (io.config as Record<string, any>) : {};
+    const config = (io.config && typeof io.config === "object") ? { ...(io.config as Record<string, any>) } : {};
+    let role = asString(io.role, "").trim();
+    let instrument = asString(io.instrument, "").trim();
+    const badRole = !role || ["instrumento", "instrument", "otro_instrumento"].includes(role.toLowerCase());
+    const badInst = !instrument || ["standard", "std", "default"].includes(instrument.toLowerCase());
+    if (badRole && badInst) {
+      role = "guitarra";
+      instrument = "electrica";
+      if (!config.capture) config.capture = "amp_mic_mono";
+    } else {
+      if (!role) role = "otro";
+      if (!instrument) instrument = "custom";
+    }
     return {
       id: asString(io.id, uidFallback()),
-      role: asString(io.role, "instrumento"),
-      instrument: asString(io.instrument, "standard"),
+      role,
+      instrument,
       config,
     };
   }) : [];

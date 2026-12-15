@@ -11,7 +11,7 @@ import { STAGE_ICONS, STAGE_ITEM_TYPES, StageIcon } from "@/components/stage/sta
 import { processLogoFile } from "@/lib/logo";
 import { expandInstrumentToChannels } from "@/lib/capture/engine";
 import { renumberChannels } from "@/lib/capture/sort";
-import { normalizeRole, CAPTURE_OPTIONS, MIC_SUGGESTIONS, AMP_SUGGESTIONS } from "@/lib/capture/catalog";
+import { normalizeRole, CAPTURE_OPTIONS, MIC_SUGGESTIONS, AMP_SUGGESTIONS, INSTRUMENT_CATALOG, getTypesForRole, getDefaultInstrument, resolveInstrumentSelection, getInstrumentDef } from "@/lib/capture/catalog";
 import { validateRider, riderStats } from "@/lib/capture/validate";
 
 const TABS = [
@@ -298,13 +298,18 @@ function LineupTab({ rider, update, applyPreset }: { rider: Rider; update: (m: (
   const [presetId, setPresetId] = useState(PRESETS[0]?.id || "");
   const tier = (rider.meta?.venueTier || 'club') as VenueTier;
   function addMusician() {
-    update((d) => { d.lineup.push({ id: uid("m"), name: "", instruments: [{ id: uid("ins"), role: "voz", instrument: "standard", config: { capture: "voz_mic" } }] }); });
+    update((d) => { d.lineup.push({ id: uid("m"), name: "", instruments: [{ id: uid("ins"), role: "voz", instrument: "principal", config: { capture: "voz_mic" } }] }); });
   }
   function removeMusician(id: string) {
     update((d) => { d.lineup = d.lineup.filter((m) => m.id !== id); d.inputList = d.inputList.filter((i) => i.musicianId !== id); });
   }
   function addInstrument(mid: string) {
-    update((d) => { const m = d.lineup.find((x) => x.id === mid); if (m) m.instruments.push({ id: uid("ins"), role: "instrumento", instrument: "standard", config: {} }); });
+    update((d) => {
+      const m = d.lineup.find((x) => x.id === mid);
+      if (!m) return;
+      const def = getDefaultInstrument(); // guitarra electrica por defecto (instrumento real)
+      m.instruments.push({ id: uid("ins"), role: def.role, instrument: def.instrument, config: { ...(def.config || {}) } });
+    });
   }
   function removeInstrument(mid: string, iid: string) {
     update((d) => { const m = d.lineup.find((x) => x.id === mid); if (!m) return; m.instruments = m.instruments.filter((i) => i.id !== iid); d.inputList = d.inputList.filter((i) => i.instrumentId !== iid); });
@@ -312,6 +317,68 @@ function LineupTab({ rider, update, applyPreset }: { rider: Rider; update: (m: (
   function setMusician(mid: string, name: string) { update((d) => { const m = d.lineup.find((x) => x.id === mid); if (m) m.name = name; }); }
   function setInst(mid: string, iid: string, patch: Partial<Instrument>) { update((d) => { const m = d.lineup.find((x) => x.id === mid); const ins = m?.instruments.find((i) => i.id === iid); if (ins) Object.assign(ins, patch); }); }
   function setInstConfig(mid: string, iid: string, patch: Record<string, any>) { update((d) => { const m = d.lineup.find((x) => x.id === mid); const ins = m?.instruments.find((i) => i.id === iid); if (ins) ins.config = { ...(ins.config || {}), ...patch }; }); }
+
+  function onInstrumentRoleChange(mid: string, iid: string, roleValue: string) {
+    update((d) => {
+      const m = d.lineup.find((x) => x.id === mid);
+      const ins = m?.instruments.find((i) => i.id === iid);
+      if (!ins) return;
+      if (roleValue === "otro") {
+        const prevLabel = ins.role && ins.role !== 'otro' ? ins.role : '';
+        ins.role = "otro";
+        ins.instrument = (ins.instrument && !["standard","custom","principal"].includes(ins.instrument)) ? ins.instrument : (prevLabel || "custom");
+        ins.config = { ...(ins.config || {}), capture: (ins.config?.capture && ins.config.capture !== "voz_mic") ? ins.config.capture : "generico" };
+        return;
+      }
+      const def = INSTRUMENT_CATALOG.find((x) => x.role === roleValue);
+      const t = def?.types[0];
+      ins.role = roleValue;
+      ins.instrument = t?.value || "standard";
+      ins.config = { ...(ins.config || {}) };
+      if (t?.defaultCapture) ins.config.capture = t.defaultCapture;
+      // apply default config hints without clobbering notes
+      if (t?.defaultConfig) {
+        for (const [k, v] of Object.entries(t.defaultConfig)) {
+          if (ins.config[k] === undefined || ins.config[k] === "" || k === "capture") ins.config[k] = v as any;
+        }
+      }
+      // special sensible defaults
+      if (roleValue === "bateria" && ins.instrument === "electronica") { ins.config.capture = "teclado_stereo"; ins.config.mikingLevel = undefined; }
+      if (roleValue === "bateria" && (ins.instrument === "acustica" || ins.instrument === "hibrida")) { ins.config.mikingLevel = ins.config.mikingLevel || "estandar"; ins.config.capture = t?.defaultCapture || "bateria_estandar"; }
+      if (roleValue === "guitarra" && ins.instrument === "electrica") { ins.config.pickup = ins.config.pickup || "pasivo"; }
+      if (roleValue === "bajo" && ins.instrument === "electrico") { ins.config.pickup = ins.config.pickup || "pasivo"; }
+    });
+  }
+
+  function onInstrumentTypeChange(mid: string, iid: string, typeValue: string) {
+    update((d) => {
+      const m = d.lineup.find((x) => x.id === mid);
+      const ins = m?.instruments.find((i) => i.id === iid);
+      if (!ins) return;
+      const def = INSTRUMENT_CATALOG.find((x) => x.role === ins.role) || getInstrumentDef(ins.role);
+      const t = def?.types.find((x) => x.value === typeValue) || def?.types[0];
+      ins.instrument = typeValue;
+      ins.config = { ...(ins.config || {}) };
+      if (t?.defaultCapture) ins.config.capture = t.defaultCapture;
+      if (t?.defaultConfig) {
+        for (const [k, v] of Object.entries(t.defaultConfig)) {
+          if (k === "capture") continue;
+          // set defaults when switching type (safe to override type-specific hints)
+          if (k === "mikingLevel" || k === "triggers" || k === "pickup" || ins.config[k] === undefined) ins.config[k] = v as any;
+        }
+      }
+      // electronic drum kit handled as DI/stereo module
+      if (ins.role === "bateria" && typeValue === "electronica") {
+        ins.config.capture = "teclado_stereo";
+      }
+      if (ins.role === "bateria" && (typeValue === "acustica" || typeValue === "hibrida")) {
+        ins.config.capture = t?.defaultCapture || "bateria_estandar";
+        if (!ins.config.mikingLevel) ins.config.mikingLevel = "estandar";
+      }
+      if (ins.role === "guitarra" && typeValue === "electrica") ins.config.pickup = ins.config.pickup || "pasivo";
+      if (ins.role === "bajo" && typeValue === "electrico") ins.config.pickup = ins.config.pickup || "pasivo";
+    });
+  }
 
   return (
     <section className="animate-fade-up">
@@ -401,15 +468,33 @@ function LineupTab({ rider, update, applyPreset }: { rider: Rider; update: (m: (
                 const chCount = expandInstrumentToChannels(m, { ...ins, config: { ...(ins.config||{}), capture } } as any, tier).length;
                 const suggestions = (MIC_SUGGESTIONS[fam] && (MIC_SUGGESTIONS[fam] as any)[tier]) ? (MIC_SUGGESTIONS[fam] as any)[tier] as string[] : [];
                 const ampSugg = (fam === 'guitarra_electrica' ? AMP_SUGGESTIONS.guitarra[tier] : fam === 'bajo' ? AMP_SUGGESTIONS.bajo[tier] : (fam === 'teclado' ? AMP_SUGGESTIONS.teclado_acustica[tier] : null));
+                const resolved = resolveInstrumentSelection(ins.role, ins.instrument);
+                const roleValue = resolved.def ? resolved.def.role : (INSTRUMENT_CATALOG.find(d=>d.role===ins.role)?.role || (ins.role ? 'otro' : 'guitarra'));
+                const typeOptions = getTypesForRole(roleValue === 'otro' ? '' : roleValue);
+                const typeValue = resolved.typeDef ? resolved.typeDef.value : (typeOptions.find(t=>t.value===ins.instrument)?.value || (roleValue==='otro' ? 'custom' : (typeOptions[0]?.value || 'standard')));
                 return (
                   <div key={ins.id} className="grid gap-3 border border-[#2a2a4a] bg-black/20 p-3 md:grid-cols-[1fr_1fr_1fr_auto]">
                     <div>
-                      <label className="field-label">Rol / instrumento</label>
-                      <input className="field-input" placeholder="ej: guitarra, voz, bajo, bateria" value={ins.role} onChange={(e) => setInst(m.id, ins.id, { role: e.target.value })} />
+                      <label className="field-label">Instrumento</label>
+                      <select className="field-input" value={roleValue} onChange={(e) => onInstrumentRoleChange(m.id, ins.id, e.target.value)}>
+                        {INSTRUMENT_CATALOG.map((d) => <option key={d.role} value={d.role}>{d.label}</option>)}
+                        {roleValue === 'otro' && !INSTRUMENT_CATALOG.find(d=>d.role==='otro') ? <option value="otro">Otro</option> : null}
+                      </select>
                     </div>
                     <div>
-                      <label className="field-label">Tipo / modelo</label>
-                      <input className="field-input" placeholder="ej: electrica, electroacústica, standard" value={ins.instrument} onChange={(e) => setInst(m.id, ins.id, { instrument: e.target.value })} />
+                      <label className="field-label">{roleValue === 'otro' ? 'Nombre / tipo (libre)' : 'Tipo / modelo'}</label>
+                      {roleValue === 'otro' ? (
+                        <input className="field-input" placeholder="Ej: charango, cuatro, theremin..." value={(ins.role === 'otro' ? (ins.instrument === 'custom' ? '' : ins.instrument) : ins.role)} onChange={(e) => {
+                          const v = e.target.value;
+                          // store as custom role name while keeping role selector on "otro"
+                          setInst(m.id, ins.id, { role: 'otro', instrument: v || 'custom' });
+                        }} />
+                      ) : (
+                        <select className="field-input" value={typeValue} onChange={(e) => onInstrumentTypeChange(m.id, ins.id, e.target.value)}>
+                          {typeOptions.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                          {(!typeOptions.find(t=>t.value===ins.instrument) && ins.instrument) ? <option value={ins.instrument}>{ins.instrument} (actual)</option> : null}
+                        </select>
+                      )}
                     </div>
                     <div>
                       <label className="field-label">Captura / salida</label>
@@ -594,16 +679,19 @@ function StageTab({ rider, update }: { rider: Rider; update: (m: (d: Rider) => v
 /* ---------------- INPUT LIST ---------------- */
 function defaultCaptureForRole(role: string, instrument: string, config: Record<string, any>): string {
   const fam = normalizeRole(role);
-  const inst = (instrument||'').toLowerCase();
+  const inst = (instrument||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   if (config.capture) return String(config.capture);
   const src = String(config.source||'').toLowerCase();
-  if (fam === 'bajo') { if (src.includes('amp') && src.includes('di')) return 'amp_and_di'; if (src.includes('amp')) return 'amp_mic_mono'; return 'di_mono'; }
-  if (fam === 'guitarra_electrica') { if (src.includes('di') && src.includes('amp')) return 'amp_and_di'; if (src.includes('di')) return 'di_mono'; return 'amp_mic_mono'; }
-  if (fam === 'guitarra_acustica' || inst.includes('acust')) { if (src.includes('mic') && src.includes('di')) return 'di_y_mic'; if (src.includes('mic')) return 'mic_condensador'; if (src.includes('xlr')||src.includes('direct')) return 'xrl_directo'; return 'di_activa'; }
+  // electronic/hybrid drums
+  if (fam === 'bateria' && inst.includes('electron')) return 'teclado_stereo';
   if (fam === 'bateria') { const lvl = String(config.mikingLevel||'estandar').toLowerCase(); if (lvl.includes('min')) return 'bateria_minimo'; if (lvl.includes('comp')||lvl.includes('full')) return 'bateria_completo'; return 'bateria_estandar'; }
-  if (fam === 'teclado') { const outs=String(config.outputs||'').toLowerCase(); if (outs.includes('mono')||config.stereo===false) return 'teclado_mono'; if (outs.includes('multi')) return 'teclado_multi'; return 'teclado_stereo'; }
-  if (fam === 'dj') return 'dj_stereo';
-  if (fam === 'percusion') return 'perc_mono';
+  if (fam === 'bajo') { if (src.includes('amp') && src.includes('di')) return 'amp_and_di'; if (src.includes('amp')) return 'amp_mic_mono'; return 'di_mono'; }
+  if (fam === 'guitarra_electrica') { if (inst.includes('acust') || inst.includes('electroac') || inst.includes('clasica') || inst.includes('nylon')) { if (src.includes('mic') && src.includes('di')) return 'di_y_mic'; if (src.includes('mic')) return 'mic_condensador'; if (src.includes('xlr')||src.includes('direct')) return 'xrl_directo'; return 'di_y_mic'; } if (src.includes('di') && src.includes('amp')) return 'amp_and_di'; if (src.includes('di')) return 'di_mono'; return 'amp_mic_mono'; }
+  if (fam === 'guitarra_acustica') { if (src.includes('mic') && src.includes('di')) return 'di_y_mic'; if (src.includes('mic')) return 'mic_condensador'; if (src.includes('xlr')||src.includes('direct')) return 'xrl_directo'; return 'di_activa'; }
+  if (fam === 'cuerdas') { if (inst.includes('pickup') || inst.includes('electr') || inst.includes('di')) return 'di_activa'; return 'mic_condensador'; }
+  if (fam === 'teclado') { if (inst.includes('piano') && inst.includes('acust')) return 'mic_condensador'; const outs=String(config.outputs||'').toLowerCase(); if (outs.includes('mono')||config.stereo===false) return 'teclado_mono'; if (outs.includes('multi')) return 'teclado_multi'; return 'teclado_stereo'; }
+  if (fam === 'dj') return (inst.includes('sampler') ? 'dj_mono' : 'dj_stereo');
+  if (fam === 'percusion') { if (inst.includes('conga') || inst.includes('timbal') || inst.includes('set')) return 'perc_stereo'; return 'perc_mono'; }
   if (fam === 'voz') return 'voz_mic';
   if (fam === 'vientos') return 'voz_mic';
   return 'generico';

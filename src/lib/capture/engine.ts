@@ -19,24 +19,49 @@ export interface GeneratedChannel {
 }
 
 function familyOf(role: string, instrument: string): InstrumentFamily {
+  const instRaw = (instrument || "").toLowerCase();
+  const inst = instRaw.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const roleRaw = (role || "").toLowerCase();
   const r = normalizeRole(role);
+
+  // Electronic drum kit/module should be treated as teclado/DI (stereo outs), not acoustic drum miking.
+  if (r === "bateria" && (inst.includes("electron") || inst.includes("modulo") || inst.includes("module") || roleRaw.includes("electron"))) {
+    return "teclado";
+  }
+  // Acoustic piano can be mic'd
+  if ((r === "teclado") && (inst.includes("piano_acust") || (inst.includes("piano") && inst.includes("acust")))) {
+    return "guitarra_acustica"; // reuse mic/DI capture shapes
+  }
+
   if (r === "generico") {
-    const inst = (instrument || "").toLowerCase();
     if (inst.includes("acust")) return "guitarra_acustica";
     if (inst.includes("electr")) return "guitarra_electrica";
   }
   // acoustic guitar hinted by role guitarra + instrument acoustic
   if (r === "guitarra_electrica") {
-    const inst = (instrument || "").toLowerCase();
-    if (inst.includes("acust") || inst.includes("electroac")) return "guitarra_acustica";
+    if (inst.includes("acust") || inst.includes("electroac") || inst.includes("clasica") || inst.includes("nylon")) return "guitarra_acustica";
+  }
+  // strings family behaves like acoustic capture options (mic/DI)
+  if (r === "cuerdas") {
+    if (inst.includes("electr") || inst.includes("pickup") || inst.includes("di")) return "cuerdas";
+    return "cuerdas";
   }
   return r;
 }
 
-function defaultCapture(fam: InstrumentFamily, config: Record<string, any>): string {
+function defaultCapture(fam: InstrumentFamily, config: Record<string, any>, role?: string, instrument?: string): string {
   const c = (config.capture as string) || "";
   if (c) return c;
-  const src = String(config.source || "").toLowerCase();
+  const inst = (instrument||'').toLowerCase();
+  const roleL = (role||'').toLowerCase();
+  // electronic drums module
+  if ((roleL.includes('bateria') || roleL.includes('drum')) && inst.includes('electron')) {
+    return 'teclado_stereo';
+  }
+  if ((roleL.includes('bateria') || roleL.includes('drum')) && inst.includes('hibrid')) {
+    return 'bateria_estandar';
+  }
+  const src = String(config.source || config.salida || config.connection || '').toLowerCase();
   switch (fam) {
     case "voz": return "voz_mic";
     case "guitarra_electrica":
@@ -67,6 +92,9 @@ function defaultCapture(fam: InstrumentFamily, config: Record<string, any>): str
     case "dj": return "dj_stereo";
     case "percusion": return "perc_mono";
     case "vientos": return "voz_mic";
+    case "cuerdas":
+      if (inst.includes('pickup') || inst.includes('electr') || inst.includes('di')) return "di_activa";
+      return "mic_condensador";
     default: return "generico";
   }
 }
@@ -127,7 +155,7 @@ export function expandInstrumentToChannels(musician: Musician, instrument: Instr
   const role = instrument.role || "instrumento";
   const fam = familyOf(role, instrument.instrument);
   const cfg = (instrument.config || {}) as Record<string, any>;
-  const capture = defaultCapture(fam, cfg);
+  const capture = defaultCapture(fam, cfg, role, instrument.instrument);
   const labelBase = musician.name ? `${musician.name} - ${role}` : role;
   const passive = isPassivePickup(cfg);
   const active = isActiveSource(cfg);
@@ -290,6 +318,26 @@ export function expandInstrumentToChannels(musician: Musician, instrument: Instr
 
   if (fam === "vientos") {
     out.push(ch({ source: `${labelBase}`, mic: tier === "autogestionado" ? "SM57 / clip dinámico (o eq.)" : "SM57 / Beta 98 / clip (o eq.)", provider: "venue", position: "Campana / atril", notes: cfg.note || "", phantom: false, stand: "boom", lineType: "mic", diType: "ninguna", channelKind: "instrument", sourceKey: `${instrument.id}:wind:m`, capture, orderHint: 60 }));
+    return out;
+  }
+
+  if (fam === "cuerdas") {
+    const needsActive = passive || !active;
+    if (capture === "di_activa") {
+      out.push(ch({ source: `${labelBase} DI`, mic: diFor(tier, true), provider: "venue", position: "DI activa", notes: needsActive ? "DI activa obligatoria (pickup pasivo/piezo)" : "DI activa", phantom: true, stand: "ninguno", diType: "activa", lineType: "di", channelKind: "instrument", sourceKey: `${instrument.id}:str:di`, capture, orderHint: 60 }));
+      return out;
+    }
+    if (capture === "xrl_directo") {
+      out.push(ch({ source: `${labelBase} (XLR directo)`, mic: "XLR directo (preamp interno, o eq.)", provider: "banda", position: "Salida balanceada", notes: "Preamp activo propio; no requiere caja DI ni phantom", phantom: false, stand: "ninguno", diType: "xrl_directo", lineType: "line", channelKind: "instrument", sourceKey: `${instrument.id}:str:xlr`, capture, orderHint: 60 }));
+      return out;
+    }
+    if (capture === "di_y_mic") {
+      out.push(ch({ source: `${labelBase} DI`, mic: needsActive ? diFor(tier, true) : "DI / XLR directo (o eq.)", provider: "venue", position: "DI / salida instrumento", notes: needsActive ? "DI activa obligatoria (pickup pasivo/piezo)" : "", phantom: needsActive, stand: "ninguno", diType: needsActive ? "activa" : "xrl_directo", lineType: needsActive ? "di" : "line", channelKind: "instrument", sourceKey: `${instrument.id}:str:di`, capture, orderHint: 60 }));
+      out.push(ch({ source: `${labelBase} Mic`, mic: condMic(tier), provider: "venue", position: "Mic instrumento", notes: "Híbrido: mezcla con DI", phantom: true, stand: "boom", diType: "ninguna", lineType: "mic", channelKind: "instrument", sourceKey: `${instrument.id}:str:mic`, capture, orderHint: 61 }));
+      return out;
+    }
+    // mic_condensador default
+    out.push(ch({ source: `${labelBase} Mic`, mic: condMic(tier), provider: "venue", position: "Mic instrumento", notes: "Mic de condensador (requiere +48V)", phantom: true, stand: "boom", diType: "ninguna", lineType: "mic", channelKind: "instrument", sourceKey: `${instrument.id}:str:mic`, capture, orderHint: 60 }));
     return out;
   }
 

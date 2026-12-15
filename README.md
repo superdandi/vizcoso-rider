@@ -19,7 +19,7 @@ npm run build    # export estático -> /out
 ## Cómo funciona (flujo)
 
 1. **Info**: nombre/contacto/fecha, escala del venue (`autogestionado | club | festival`) y logo (opcional).
-2. **Lineup**: agrega músicos y sus instrumentos. Por instrumento eliges la **captura/salida** (ej. `amp+DI`, `DI activa`, `mic condensador`, `estéreo L/R`, miking de batería, etc.). La UI muestra el árbol **músico → instrumentos → canales**.
+2. **Lineup**: agrega músicos y sus instrumentos. Cada instrumento se elige con **selectores** (Instrumento + Tipo/modelo dependiente; p. ej. Guitarra → eléctrica / electroacústica / acústica / clásica). Opción **“Otro (personalizado)”** permite texto libre. Luego eliges la **captura/salida** (ej. `amp+DI`, `DI activa`, `mic condensador`, `estéreo L/R`, miking de batería, etc.). La UI muestra el árbol **músico → instrumentos → canales**.
 3. **Input List**: pulsa **Sincronizar desde lineup** para generar/actualizar canales (no pisa filas bloqueadas/editadas). Puedes **Aplicar escala** (re-sugiere mic/DI/+48V/atril según autogestionado/club/festival) y **Renumerar (orden consola)**.
 4. **Monitores / Backline**: genera desde lineup y/o sugiere backline (DIs, mics, atriles, amps por escala, energía 220V).
 5. **Preview**: imprime / guarda como PDF (layout con salto de página, totales de canales y +48V).
