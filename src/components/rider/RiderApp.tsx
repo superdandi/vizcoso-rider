@@ -721,26 +721,85 @@ function InputsTab({ rider, update }: { rider: Rider; update: (m: (d: Rider) => 
         if (!existingByKey.has(k)) existingByKey.set(k, row);
       }
       const used = new Set<string>();
+      const toRemove = new Set<string>();
       let added = 0; let updatedCount = 0;
 
+      function norm(s: string) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+      function drumKey(s: string): string {
+        const t = norm(s);
+        if (t.includes('kick in') || t.includes('bombo in') || t.includes('bombo interno')) return 'kickin';
+        if (t.includes('kick') || t.includes('bombo')) return 'kick';
+        if (t.includes('snare bottom') || t.includes('caja abajo') || t.includes('snare bot')) return 'snarebot';
+        if (t.includes('snare') || t.includes('caja') || t.includes('redobl')) return 'snare';
+        if (t.includes('hi-hat') || t.includes('hihat') || t.includes('hh') || t.includes('charles')) return 'hh';
+        if (t.includes('tom 1') || t.includes('tom alto') || t.includes('tom high')) return 't1';
+        if (t.includes('tom 2') || t.includes('tom piso') || t.includes('tom floor') || t.includes('floor tom')) return 't2';
+        if (t.includes('tom')) return 'tom';
+        if (t.includes('oh l') || t.includes('overhead l') || (t.includes('overhead') && t.includes(' l'))) return 'ohl';
+        if (t.includes('oh r') || t.includes('overhead r') || (t.includes('overhead') && t.includes(' r'))) return 'ohr';
+        if (t.includes('overhead') || t.includes('oh')) return 'oh';
+        if (t.includes('ride')) return 'ride';
+        if (t.includes('trigger')) return 'trig';
+        if (t.includes('room') || t.includes('ambien')) return 'room';
+        return '';
+      }
+      function elementKey(def: any): string {
+        const sk = norm(String(def.sourceKey || ''));
+        const ds = norm(String(def.source || ''));
+        const pos = norm(String(def.position || ''));
+        const kind = norm(String(def.channelKind || ''));
+        // drums/percussion
+        const dk = drumKey(sk) || drumKey(ds) || drumKey(pos);
+        if (dk) return 'dr:' + dk;
+        // DI / amp
+        const wantsDI = def.lineType === 'di' || /\bdi\b/.test(ds) || ds.includes('directo') || ds.includes('direct');
+        const wantsAmp = /\bamp\b/.test(ds) || (ds.includes('mic') && (ds.includes('guit') || ds.includes('bajo') || ds.includes('amp')));
+        const wantsL = /\bl\b/.test(ds) || ds.endsWith(' l') || ds.includes('(l)') || ds.includes('izq');
+        const wantsR = /\br\b/.test(ds) || ds.endsWith(' r') || ds.includes('(r)') || ds.includes('der');
+        if (wantsDI && wantsL) return 'di:l';
+        if (wantsDI && wantsR) return 'di:r';
+        if (wantsAmp && wantsL) return 'amp:l';
+        if (wantsAmp && wantsR) return 'amp:r';
+        if (wantsDI) return 'di';
+        if (wantsAmp) return 'amp';
+        if (kind === 'vocal' || ds.includes('voz') || ds.includes('vocal')) return 'voz';
+        if (wantsL) return 'l';
+        if (wantsR) return 'r';
+        return norm(String(def.sourceKey || def.source || '')).slice(-40);
+      }
+      function rowElementKey(r: InputChannel): string {
+        return elementKey({ sourceKey: r.sourceKey, source: r.source, position: r.position, channelKind: r.channelKind, lineType: r.lineType });
+      }
+
       function findLegacyMatch(def: any, mId: string, insId: string): InputChannel | undefined {
-        // try to match legacy rows (no sourceKey) for same instrument by lineType/source hints
-        const candidates = d.inputList.filter((r) => r.instrumentId === insId && !r.sourceKey && !used.has(r.id));
+        // try to match legacy rows (no sourceKey) for same instrument by element/line hints
+        let candidates = d.inputList.filter((r) => r.instrumentId === insId && !r.sourceKey && !used.has(r.id));
+        // fallback: rows with same musician+instrumentId missing (rare) not used; or same instrumentId even if key mismatched handled elsewhere
         if (candidates.length === 0) return undefined;
-        const ds = (def.source || '').toLowerCase();
-        const wantsDI = def.lineType === 'di' || ds.includes(' di') || ds.endsWith(' di');
-        const wantsAmp = ds.includes('amp') || ds.includes('mic');
-        const wantsL = ds.endsWith(' l') || ds.includes(' l ');
-        const wantsR = ds.endsWith(' r') || ds.includes(' r ');
-        let best = candidates.find((r) => {
-          const rs = (r.source || '').toLowerCase();
-          if (wantsDI && (r.lineType === 'di' || rs.includes('di') || rs.includes('direct'))) return true;
-          if (wantsAmp && (rs.includes('amp') || rs.includes('mic'))) return true;
-          if (wantsL && (rs.endsWith(' l') || rs.includes('left') || rs.includes('izq'))) return true;
-          if (wantsR && (rs.endsWith(' r') || rs.includes('right') || rs.includes('der'))) return true;
-          return false;
-        });
-        if (!best && candidates.length === 1 && d.inputList.filter((r)=>r.instrumentId===insId).length === 1) best = candidates[0];
+        const defKey = elementKey(def);
+        let best = candidates.find((r) => rowElementKey(r) === defKey && defKey !== '');
+        if (!best) {
+          // looser heuristics
+          const ds = norm(def.source || '');
+          const wantsDI = def.lineType === 'di' || /\bdi\b/.test(ds) || ds.includes('directo');
+          const wantsAmp = /\bamp\b/.test(ds);
+          const wantsL = /\bl\b/.test(ds) || ds.endsWith(' l');
+          const wantsR = /\br\b/.test(ds) || ds.endsWith(' r');
+          best = candidates.find((r) => {
+            const rs = norm(r.source || '');
+            const rp = norm(r.position || '');
+            if (defKey.startsWith('dr:')) {
+              const rk = drumKey(rs) || drumKey(rp) || drumKey(norm(r.sourceKey||''));
+              return rk === defKey.slice(3);
+            }
+            if (wantsDI && (r.lineType === 'di' || rs.includes('di') || rs.includes('direct'))) return !(wantsL||wantsR) || ((wantsL && (rs.includes(' l')||rs.endsWith(' l')||rs.includes('izq'))) || (wantsR && (rs.includes(' r')||rs.endsWith(' r')||rs.includes('der'))) || (!rs.match(/\b(l|r)\b/)));
+            if (wantsAmp && (rs.includes('amp') || (rs.includes('mic') && !rs.includes('di')))) return !(wantsL||wantsR) || ((wantsL && rs.includes(' l')) || (wantsR && rs.includes(' r')) || (!rs.match(/\b(l|r)\b/)));
+            if (wantsL && (rs.endsWith(' l') || rs.includes(' l ') || rs.includes('left') || rs.includes('izq'))) return true;
+            if (wantsR && (rs.endsWith(' r') || rs.includes(' r ') || rs.includes('right') || rs.includes('der'))) return true;
+            return false;
+          });
+        }
+        if (!best && candidates.length === 1 && d.inputList.filter((r)=>r.instrumentId===insId).length <= 2) best = candidates[0];
         return best;
       }
 
@@ -773,6 +832,17 @@ function InputsTab({ rider, update }: { rider: Rider; update: (m: (d: Rider) => 
                 ex.instrumentId = ex.instrumentId || ins.id;
                 ex.sourceKey = ex.sourceKey || key;
               }
+              // cleanup legacy duplicates (same element, no sourceKey, not locked/edited) left over from older versions
+              const defKey = elementKey(def);
+              for (const dup of d.inputList) {
+                if (dup.id === ex.id || used.has(dup.id)) continue;
+                if (dup.locked || dup.customEdited) continue;
+                if (dup.sourceKey) continue;
+                if (dup.instrumentId !== ins.id) continue;
+                if (rowElementKey(dup) === defKey && defKey !== '') {
+                  toRemove.add(dup.id);
+                }
+              }
             } else {
               const chNum = d.inputList.length ? Math.max(...d.inputList.map((i) => Number(i.channel) || 0)) + 1 : 1 + added;
               const row: InputChannel = { id: uid('in'), channel: chNum, source: def.source, mic: def.mic, provider: def.provider, position: def.position, notes: def.notes, musicianId: m.id, instrumentId: ins.id, phantom: def.phantom, stand: def.stand, diType: def.diType, lineType: def.lineType, channelKind: def.channelKind, sourceKey: key, capture: def.capture, orderHint: def.orderHint, locked: false, customEdited: false, origin: 'generated' };
@@ -784,6 +854,8 @@ function InputsTab({ rider, update }: { rider: Rider; update: (m: (d: Rider) => 
           }
         }
       }
+      // remove legacy duplicates marked during sync
+      if (toRemove.size > 0) d.inputList = d.inputList.filter((r) => !toRemove.has(r.id));
       // mark orphans (not matching any current instrument) but don't delete
       const validInstIds = new Set(d.lineup.flatMap((m) => m.instruments.map((i) => i.id)));
       for (const row of d.inputList) {
