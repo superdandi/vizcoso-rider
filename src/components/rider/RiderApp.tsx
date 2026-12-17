@@ -814,6 +814,7 @@ function InputsTab({ rider, update }: { rider: Rider; update: (m: (d: Rider) => 
           for (const def of defs) {
             const row = d.inputList.find((r) => r.sourceKey === def.sourceKey || (r.instrumentId === ins.id && r.source === def.source));
             if (row && !row.locked && !row.customEdited) {
+              row.source = def.source;
               row.mic = def.mic;
               row.phantom = def.phantom;
               row.stand = def.stand;
@@ -822,6 +823,7 @@ function InputsTab({ rider, update }: { rider: Rider; update: (m: (d: Rider) => 
               row.position = def.position;
               row.capture = def.capture;
               row.orderHint = def.orderHint;
+              row.sourceKey = def.sourceKey;
             }
           }
         }
